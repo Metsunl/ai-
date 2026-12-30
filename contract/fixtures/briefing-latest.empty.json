@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": null,
+    "is_stale": false,
+    "last_attempt": null
+  },
+  "error": null
+}

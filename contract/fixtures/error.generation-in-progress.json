@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data": null,
+  "error": {
+    "code": "GENERATION_IN_PROGRESS",
+    "message": "已有生成任务排队或运行中"
+  }
+}

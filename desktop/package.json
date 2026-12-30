@@ -1,0 +1,91 @@
+{
+  "name": "ai-briefing-desktop",
+  "productName": "AI Briefing",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI 简报桌面卡片（Electron）：无边框置顶卡片、本地 Java 后端代理与离线待办。",
+  "author": "AI Briefing",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test test/url-policy.test.mjs test/autostart.test.mjs test/preferences.test.mjs test/api-client.test.mjs test/backend-manager.test.mjs test/ipc-handlers.test.mjs test/preload.test.mjs test/format.test.mjs test/runtime-paths.test.mjs",
+    "test:smoke": "node test/run-smoke.cjs",
+    "test:smoke:mock": "node test/run-smoke.cjs --mock",
+    "test:smoke:packaged": "node test/run-packaged-smoke.cjs",
+    "generate:jre": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-jre.ps1",
+    "package:win": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-windows.ps1",
+    "package:dir": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/package-windows.ps1 -DirOnly"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.aibriefing.briefingcard",
+    "productName": "AI Briefing",
+    "artifactName": "AI-Briefing-Setup-${version}.${ext}",
+    "asar": true,
+    "directories": {
+      "output": "dist",
+      "buildResources": "assets"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json",
+      "test/smoke-hook.cjs"
+    ],
+    "extraResources": [
+      {
+        "from": "../server/target/briefing-server-0.1.0.jar",
+        "to": "server/briefing-server-0.1.0.jar"
+      },
+      {
+        "from": "../data/fixtures",
+        "to": "data/fixtures"
+      },
+      {
+        "from": "../prompts",
+        "to": "prompts"
+      },
+      {
+        "from": "build/jre",
+        "to": "jre"
+      }
+    ],
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "executableName": "AI-Briefing"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "AI Briefing",
+      "uninstallDisplayName": "AI Briefing ${version}",
+      "deleteAppDataOnUninstall": false,
+      "runAfterFinish": true
+    }
+  }
+}

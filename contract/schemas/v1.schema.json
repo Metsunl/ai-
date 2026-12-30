@@ -1,0 +1,1134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ai-briefing.local/contract/v1/schema.json",
+  "title": "AI Briefing Card HTTP contract v1",
+  "description": "层间 HTTP JSON 契约。成功响应 data 非空、error 为 null；错误响应 data 为 null、error 非空。所有时间戳必须带 +08:00 偏移。",
+  "$defs": {
+    "id": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "实体自增 ID，JSON 中为正整数。"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+      "description": "不含时间的业务日期，按 Asia/Shanghai 时区解释。"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d{1,9})?\\+08:00$",
+      "description": "ISO-8601 时间戳，必须带 +08:00 偏移，允许 1-9 位小数秒。"
+    },
+    "nonBlankString": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
+      "description": "去除首尾空白后不能为空的字符串。"
+    },
+    "nullableTimestamp": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/timestamp"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableErrorText": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "nullableDate": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "INVALID_REQUEST",
+        "UNAUTHORIZED",
+        "FORBIDDEN",
+        "NOT_FOUND",
+        "GENERATION_IN_PROGRESS",
+        "INTERNAL_ERROR"
+      ],
+      "description": "稳定错误码；HTTP 状态映射见 contract/README.md。"
+    },
+    "errorObject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "#/$defs/errorCode"
+        },
+        "message": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      }
+    },
+    "emptyRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "maxProperties": 0,
+      "description": "无业务字段的请求体必须为空对象；DELETE 请求不带请求体。"
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "api_version"
+      ],
+      "properties": {
+        "status": {
+          "const": "ready"
+        },
+        "api_version": {
+          "const": 1
+        }
+      }
+    },
+    "healthResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/health"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "weather": {
+      "description": "天气不可用时为 null；可用时温度单位为摄氏度、降水概率为 0-100。AQI 不可用时必须为 null 且不得显示为 0。",
+      "oneOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "city",
+            "temp",
+            "high",
+            "low",
+            "precip",
+            "updated_at",
+            "aqi",
+            "aqi_status",
+            "aqi_updated_at"
+          ],
+          "properties": {
+            "city": {
+              "$ref": "#/$defs/nonBlankString"
+            },
+            "temp": {
+              "type": "number"
+            },
+            "high": {
+              "type": "number"
+            },
+            "low": {
+              "type": "number"
+            },
+            "precip": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "updated_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "aqi": {
+              "oneOf": [
+                {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "aqi_status": {
+              "enum": [
+                "ok",
+                "unavailable"
+              ]
+            },
+            "aqi_updated_at": {
+              "$ref": "#/$defs/nullableTimestamp"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "aqi_status": {
+                    "const": "ok"
+                  }
+                },
+                "required": [
+                  "aqi_status"
+                ],
+                "type": "object"
+              },
+              "then": {
+                "properties": {
+                  "aqi": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "aqi_updated_at": {
+                    "$ref": "#/$defs/timestamp"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "aqi_status": {
+                    "const": "unavailable"
+                  }
+                },
+                "required": [
+                  "aqi_status"
+                ],
+                "type": "object"
+              },
+              "then": {
+                "properties": {
+                  "aqi": {
+                    "type": "null"
+                  }
+                },
+                "type": "object"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "newsItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "summary",
+        "source",
+        "url",
+        "published_at"
+      ],
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "summary": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "source": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "url": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*(?::(?:[1-9][0-9]{0,3}|[1-5][0-9]{4}|6[0-4][0-9]{3}|65[0-4][0-9]{2}|655[0-2][0-9]|6553[0-5]))?(?:[/?#][^\\s]*)?$",
+          "description": "仅允许已规范化的 http/https DNS 主机名 URL：协议与 host 小写，不支持 IPv6 字面量、userinfo、末尾点域名，显式端口 1-65535；最终 URL 由 Java 从原始条目解析、回填。"
+        },
+        "published_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "sourceStatus": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "status"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "status": {
+          "enum": [
+            "ok",
+            "empty",
+            "error"
+          ]
+        },
+        "items": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "error": {
+          "$ref": "#/$defs/nonBlankString"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "ok"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "error": false
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "empty"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "items"
+            ],
+            "properties": {
+              "items": {
+                "type": "integer",
+                "const": 0
+              },
+              "error": false
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "error"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "error"
+            ],
+            "properties": {
+              "items": {
+                "type": "integer",
+                "const": 0
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "briefingSnapshot": {
+      "description": "GET /api/briefing/latest 只返回成功快照，因此 status 固定为 ready；generating/failed 只存在于存储和任务中。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "date",
+        "slot",
+        "status",
+        "generated_at",
+        "weather",
+        "headline",
+        "news",
+        "sources"
+      ],
+      "properties": {
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "slot": {
+          "enum": [
+            "morning",
+            "evening",
+            null
+          ]
+        },
+        "status": {
+          "const": "ready"
+        },
+        "generated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "weather": {
+          "$ref": "#/$defs/weather"
+        },
+        "headline": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "news": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/newsItem"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sourceStatus"
+          }
+        }
+      }
+    },
+    "lastAttempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "finished_at",
+        "error"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "finished_at": {
+          "$ref": "#/$defs/nullableTimestamp"
+        },
+        "error": {
+          "$ref": "#/$defs/nullableErrorText"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "queued",
+                  "running"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "type": "null"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "error": {
+                "$ref": "#/$defs/nonBlankString"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "briefingLatestData": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "briefing",
+        "is_stale",
+        "last_attempt"
+      ],
+      "properties": {
+        "briefing": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/briefingSnapshot"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "is_stale": {
+          "type": "boolean"
+        },
+        "last_attempt": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/lastAttempt"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "briefing": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "briefing"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "is_stale": {
+                "const": false
+              },
+              "last_attempt": {
+                "oneOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/lastAttempt"
+                      },
+                      {
+                        "properties": {
+                          "status": {
+                            "enum": [
+                              "queued",
+                              "running",
+                              "failed"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ],
+                        "type": "object"
+                      }
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "briefing": {
+                "$ref": "#/$defs/briefingSnapshot"
+              }
+            },
+            "required": [
+              "briefing"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "last_attempt": {
+                "$ref": "#/$defs/lastAttempt"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "is_stale": {
+                "const": true
+              }
+            },
+            "required": [
+              "is_stale"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "briefing": {
+                "$ref": "#/$defs/briefingSnapshot"
+              },
+              "last_attempt": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/lastAttempt"
+                  },
+                  {
+                    "properties": {
+                      "status": {
+                        "const": "failed"
+                      }
+                    },
+                    "required": [
+                      "status"
+                    ],
+                    "type": "object"
+                  }
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "briefing": {
+                    "$ref": "#/$defs/briefingSnapshot"
+                  }
+                },
+                "required": [
+                  "briefing"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "last_attempt": {
+                    "allOf": [
+                      {
+                        "$ref": "#/$defs/lastAttempt"
+                      },
+                      {
+                        "properties": {
+                          "status": {
+                            "const": "failed"
+                          }
+                        },
+                        "required": [
+                          "status"
+                        ],
+                        "type": "object"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "last_attempt"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "then": {
+            "properties": {
+              "is_stale": {
+                "const": true
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "briefingLatestResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/briefingLatestData"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "generationAccepted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "job_id",
+        "status"
+      ],
+      "properties": {
+        "job_id": {
+          "$ref": "#/$defs/id"
+        },
+        "status": {
+          "const": "queued"
+        }
+      }
+    },
+    "briefingGenerateAcceptedResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/generationAccepted"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "generationJob": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "date",
+        "slot",
+        "trigger",
+        "status",
+        "created_at",
+        "finished_at",
+        "error"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "slot": {
+          "enum": [
+            "morning",
+            "evening",
+            null
+          ]
+        },
+        "trigger": {
+          "enum": [
+            "schedule",
+            "catchup",
+            "manual"
+          ]
+        },
+        "status": {
+          "enum": [
+            "queued",
+            "running",
+            "succeeded",
+            "failed"
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "finished_at": {
+          "$ref": "#/$defs/nullableTimestamp"
+        },
+        "error": {
+          "$ref": "#/$defs/nullableErrorText"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "trigger": {
+                "const": "manual"
+              }
+            },
+            "required": [
+              "trigger"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "slot": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          },
+          "else": {
+            "properties": {
+              "slot": {
+                "enum": [
+                  "morning",
+                  "evening"
+                ]
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "queued",
+                  "running"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "type": "null"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "succeeded"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "error": {
+                "type": "null"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "const": "failed"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "finished_at": {
+                "$ref": "#/$defs/timestamp"
+              },
+              "error": {
+                "$ref": "#/$defs/nonBlankString"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "briefingJobResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/generationJob"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "todo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "done",
+        "due_date",
+        "created_at",
+        "updated_at"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "text": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "due_date": {
+          "$ref": "#/$defs/nullableDate"
+        },
+        "created_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
+        }
+      }
+    },
+    "todoCreateRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "due_date": {
+          "$ref": "#/$defs/nullableDate"
+        }
+      },
+      "description": "新增待办。done 不接受客户端传入，创建后恒为 false；未提供 due_date 时为 null。"
+    },
+    "todoPatchRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "text": {
+          "$ref": "#/$defs/nonBlankString"
+        },
+        "done": {
+          "type": "boolean"
+        },
+        "due_date": {
+          "$ref": "#/$defs/nullableDate"
+        }
+      },
+      "description": "只更新请求中出现的字段；至少提供一个字段。"
+    },
+    "todoListResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/todo"
+          }
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "todoResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/todo"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "todoDeleted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "deleted"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "deleted": {
+          "const": true
+        }
+      }
+    },
+    "todoDeleteResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "$ref": "#/$defs/todoDeleted"
+        },
+        "error": {
+          "type": "null"
+        }
+      }
+    },
+    "errorResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "data",
+        "error"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "data": {
+          "type": "null"
+        },
+        "error": {
+          "$ref": "#/$defs/errorObject"
+        }
+      }
+    }
+  }
+}

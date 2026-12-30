@@ -1,0 +1,93 @@
+server:
+  port: ${BRIEFING_PORT:18080}
+  address: 127.0.0.1
+  error:
+    whitelabel:
+      enabled: false
+    include-message: never
+    include-stacktrace: never
+    include-exception: false
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
+
+spring:
+  application:
+    name: briefing-server
+  main:
+    banner-mode: "off"
+    # Privacy: the startup info line includes the local working directory and user name.
+    log-startup-info: false
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  mvc:
+    hiddenmethod:
+      filter:
+        # No form-based _method overrides: keeps raw request bodies intact and avoids
+        # unexpected method tunneling on the local API.
+        enabled: false
+
+logging:
+  level:
+    # Flyway logs the full JDBC URL (including the local SQLite path) at INFO.
+    org.flywaydb: WARN
+
+briefing:
+  # Empty means: %APPDATA%/briefing-card on Windows (see BriefingProperties).
+  data-dir: ${BRIEFING_DATA_DIR:}
+  # Default data/fixtures falls back to ../data/fixtures when run from server/.
+  # An explicit override (env or property) is used as-is (see OfflineFixtureStore).
+  fixtures-dir: ${BRIEFING_FIXTURES_DIR:data/fixtures}
+  # Empty means: <data-dir>/logs (JSONL run logs: run-YYYY-MM-DD.jsonl).
+  logs-dir: ${BRIEFING_LOGS_DIR:}
+  # true (default): offline demo, fixture seeding + fixture-based manual refresh.
+  # false: online collection (Open-Meteo weather/AQI + RSS/Atom sources below).
+  offline: ${BRIEFING_OFFLINE:true}
+  collector:
+    # Per-source timeout in milliseconds (connect + request).
+    timeout-ms: ${BRIEFING_COLLECTOR_TIMEOUT_MS:8000}
+    # Response body cap in bytes (4 MB); larger bodies are rejected while streaming.
+    max-body-bytes: ${BRIEFING_COLLECTOR_MAX_BODY_BYTES:4194304}
+    # Maximum redirects followed manually (same-origin or to public addresses only).
+    max-redirects: ${BRIEFING_COLLECTOR_MAX_REDIRECTS:5}
+    max-items-per-source: 5
+    summary-max-length: 300
+    weather:
+      enabled: true
+      city: 成都
+      latitude: 30.5728
+      longitude: 104.0668
+      timezone: Asia/Shanghai
+      temperature-unit: celsius
+      forecast-url: ${BRIEFING_WEATHER_FORECAST_URL:https://api.open-meteo.com/v1/forecast}
+      air-quality-url: ${BRIEFING_WEATHER_AIR_QUALITY_URL:https://air-quality-api.open-meteo.com/v1/air-quality}
+      # Open-Meteo air-quality current field, e.g. us_aqi or european_aqi.
+      aqi-index: ${BRIEFING_WEATHER_AQI_INDEX:us_aqi}
+    rss:
+      # Public RSS/Atom feeds; each can be overridden via the listed env vars.
+      # Override the whole list with --briefing.collector.rss.sources[i].name/url=...
+      sources:
+        - name: Hacker News
+          url: ${BRIEFING_RSS_HN_URL:https://hnrss.org/frontpage}
+        - name: 少数派
+          url: ${BRIEFING_RSS_SSPAI_URL:https://sspai.com/feed}
+        - name: TechCrunch AI
+          url: ${BRIEFING_RSS_TECHCRUNCH_URL:https://techcrunch.com/category/artificial-intelligence/feed/}
+  llm:
+    # true (default): online generation uses the OpenAI-compatible LLM once for headline
+    # and summaries (retried once on failure). false: keep the 8.3 local strategy.
+    enabled: ${BRIEFING_LLM_ENABLED:true}
+    base-url: ${BRIEFING_LLM_BASE_URL:https://api.deepseek.com}
+    model: ${BRIEFING_LLM_MODEL:deepseek-chat}
+    timeout-ms: ${BRIEFING_LLM_TIMEOUT_MS:20000}
+    # Low sampling temperature (0.0-2.0, default 0.2) for stable structured summaries.
+    temperature: ${BRIEFING_LLM_TEMPERATURE:0.2}
+    # Default prompts/morning.txt also tries ../prompts/morning.txt when run from server/.
+    prompt-path: ${BRIEFING_LLM_PROMPT_PATH:prompts/morning.txt}
+    # The API key is never configured here. It is read only from BRIEFING_LLM_API_KEY
+    # (fallback DEEPSEEK_API_KEY) and is never stored, logged or returned in errors.
+  scheduler:
+    # true (default): 08:00/18:00 schedule, hourly catch-up and startup catch-up check.
+    enabled: ${BRIEFING_SCHEDULER_ENABLED:true}

@@ -1,0 +1,14 @@
+{
+  "name": "@ai-briefing/contract",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Briefing Card 的共享 JSON 契约、fixture 与契约测试",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/contract.test.mjs"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1"
+  }
+}

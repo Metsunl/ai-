@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": {
+      "date": "2026-12-29",
+      "slot": "morning",
+      "status": "ready",
+      "generated_at": "2026-12-29T08:00:31+08:00",
+      "weather": {
+        "city": "成都",
+        "temp": 7,
+        "high": 11,
+        "low": 4,
+        "precip": 20,
+        "updated_at": "2026-12-29T08:00:12+08:00",
+        "aqi": null,
+        "aqi_status": "unavailable",
+        "aqi_updated_at": null
+      },
+      "headline": "早报：开源桌面工具与 AI 应用迎来更新",
+      "news": [
+        {
+          "title": "示例项目发布离线优先的桌面笔记工具",
+          "summary": "该项目支持本地存储与冲突合并，离线时也能正常编辑和同步。",
+          "source": "Hacker News",
+          "url": "https://example.com/news/desktop-notes",
+          "published_at": "2026-12-29T06:40:00+08:00"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "status": "ok",
+          "items": 5
+        },
+        {
+          "name": "少数派",
+          "status": "empty",
+          "items": 0
+        }
+      ]
+    },
+    "is_stale": true,
+    "last_attempt": {
+      "status": "failed",
+      "finished_at": "2026-12-29T18:05:02+08:00",
+      "error": "LLM 返回无法解析，重试 1 次后失败"
+    }
+  },
+  "error": null
+}

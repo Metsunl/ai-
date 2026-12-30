@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data": null,
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "text 不能为空"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data": null,
+  "error": {
+    "code": "INTERNAL_ERROR",
+    "message": "服务暂时不可用"
+  }
+}

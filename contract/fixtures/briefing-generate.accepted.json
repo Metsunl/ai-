@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data": {
+    "job_id": 42,
+    "status": "queued"
+  },
+  "error": null
+}

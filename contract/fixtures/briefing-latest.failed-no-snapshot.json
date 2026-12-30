@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": null,
+    "is_stale": false,
+    "last_attempt": {
+      "status": "failed",
+      "finished_at": "2026-12-29T08:05:02+08:00",
+      "error": "LLM 返回无法解析，重试 1 次后失败"
+    }
+  },
+  "error": null
+}

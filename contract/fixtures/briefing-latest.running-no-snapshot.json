@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": null,
+    "is_stale": false,
+    "last_attempt": {
+      "status": "running",
+      "finished_at": null,
+      "error": null
+    }
+  },
+  "error": null
+}

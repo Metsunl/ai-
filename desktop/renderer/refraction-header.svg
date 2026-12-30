@@ -1,0 +1,11 @@
+<!-- 折射位移图：G 通道控制 Y 方向采样，128 为中性；底部 22% 为透镜边缘。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 100" preserveAspectRatio="none">
+  <defs>
+    <linearGradient id="gy" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="rgb(128,128,128)"/>
+      <stop offset="0.78" stop-color="rgb(128,128,128)"/>
+      <stop offset="1" stop-color="rgb(128,200,128)"/>
+    </linearGradient>
+  </defs>
+  <rect width="300" height="100" fill="url(#gy)"/>
+</svg>

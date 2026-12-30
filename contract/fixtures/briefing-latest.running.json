@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": {
+      "date": "2026-12-29",
+      "slot": "morning",
+      "status": "ready",
+      "generated_at": "2026-12-29T08:00:31+08:00",
+      "weather": {
+        "city": "成都",
+        "temp": 7,
+        "high": 11,
+        "low": 4,
+        "precip": 20,
+        "updated_at": "2026-12-29T08:00:12+08:00",
+        "aqi": 62,
+        "aqi_status": "ok",
+        "aqi_updated_at": "2026-12-29T08:00:20+08:00"
+      },
+      "headline": "早报：开源桌面工具与 AI 应用迎来更新",
+      "news": [
+        {
+          "title": "示例项目发布离线优先的桌面笔记工具",
+          "summary": "该项目支持本地存储与冲突合并，离线时也能正常编辑和同步。",
+          "source": "Hacker News",
+          "url": "https://example.com/news/desktop-notes",
+          "published_at": "2026-12-29T06:40:00+08:00"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "status": "ok",
+          "items": 5
+        }
+      ]
+    },
+    "is_stale": false,
+    "last_attempt": {
+      "status": "running",
+      "finished_at": null,
+      "error": null
+    }
+  },
+  "error": null
+}

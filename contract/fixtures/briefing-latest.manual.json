@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "data": {
+    "briefing": {
+      "date": "2026-12-29",
+      "slot": null,
+      "status": "ready",
+      "generated_at": "2026-12-29T14:30:08+08:00",
+      "weather": {
+        "city": "成都",
+        "temp": 12,
+        "high": 14,
+        "low": 4,
+        "precip": 10,
+        "updated_at": "2026-12-29T14:30:02+08:00",
+        "aqi": 48,
+        "aqi_status": "ok",
+        "aqi_updated_at": "2026-12-29T14:30:04+08:00"
+      },
+      "headline": "午间刷新：本地优先工具成为讨论热点",
+      "news": [
+        {
+          "title": "示例社区讨论离线应用的同步策略",
+          "summary": "参与者比较了文件锁、版本向量与单写者模型三种实现方式。",
+          "source": "Hacker News",
+          "url": "https://example.com/news/offline-sync",
+          "published_at": "2026-12-29T13:50:00+08:00"
+        }
+      ],
+      "sources": [
+        {
+          "name": "Hacker News",
+          "status": "ok",
+          "items": 5
+        },
+        {
+          "name": "少数派",
+          "status": "empty",
+          "items": 0
+        },
+        {
+          "name": "TechCrunch AI",
+          "status": "error",
+          "error": "timeout"
+        }
+      ]
+    },
+    "is_stale": false,
+    "last_attempt": {
+      "status": "succeeded",
+      "finished_at": "2026-12-29T14:30:08+08:00",
+      "error": null
+    }
+  },
+  "error": null
+}

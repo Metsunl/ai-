@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "data": null,
+  "error": {
+    "code": "UNAUTHORIZED",
+    "message": "本地令牌缺失或无效"
+  }
+}

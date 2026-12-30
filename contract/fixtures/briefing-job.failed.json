@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "data": {
+    "id": 44,
+    "date": "2026-12-29",
+    "slot": "evening",
+    "trigger": "catchup",
+    "status": "failed",
+    "created_at": "2026-12-29T19:00:00+08:00",
+    "finished_at": "2026-12-29T19:05:02+08:00",
+    "error": "LLM 返回无法解析，重试 1 次后失败"
+  },
+  "error": null
+}
